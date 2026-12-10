@@ -1,32 +1,29 @@
+using MVC_02.data;
 using Microsoft.AspNetCore.Mvc;
-using MVC_02.Models;
-using System.Diagnostics;
+using MVC_02.data;
 
 namespace MVC_02.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly ApplicationDbContext db;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ApplicationDbContext context)
         {
-            _logger = logger;
+            db = context;
         }
 
         public IActionResult Index()
         {
-            return View();
-        }
+            ViewBag.MembersCount = db.Members.Count();
+            ViewBag.TrainersCount = db.Trainers.Count();
+            ViewBag.PlansCount = db.Plans.Count(p => p.IsActive);
+            ViewBag.SessionsCount = db.Sessions.Count();
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+            ViewBag.ActiveMembershipsCount = db.Memberships.Count(m =>
+                !m.IsCancelled && m.EndDate > DateTime.Now);
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View();
         }
     }
 }
